@@ -28,7 +28,7 @@ def health():
 
 @app.post("/runs", status_code=status.HTTP_201_CREATED)
 def post_run(run: RunCreate):
-    splits = splits_plan(run.goal_distance_km, run.goal_time_minutes)
+    splits = splits_plan(run)
     run = create_run(run)
     return {**run, "splits": splits}
 
@@ -88,5 +88,5 @@ def post_finish_run(run_id: str):
 @app.post("/pace/plan")
 def preview_plan(goal: RunCreate) -> dict:
     return {
-        "splits": splits_plan(goal.goal_distance_km, goal.goal_time_minutes)
+        "splits": splits_plan(goal)
     }
