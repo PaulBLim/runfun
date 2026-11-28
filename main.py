@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
 from distance import total_distance_km
-from models import RunCreate, RunPointCeate
+from models import RunCreate, RunPointCreate
 from repository import add_run_point, create_run, finish_run, get_run, list_runs
 from pace import pace, splits_plan, calculate_progress
 
@@ -22,7 +22,7 @@ def _as_utc(value: datetime) -> datetime:
         return value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
 
-@app.get("/")
+@app.get("/", status_code=status.HTTP_200_OK)
 def health():
     return {"status": "ok"}
 
@@ -32,7 +32,7 @@ def post_run(run: RunCreate):
     run = create_run(run)
     return {**run, "splits": splits}
 
-@app.get("/runs")
+@app.get("/runs", status_code=status.HTTP_200_OK)
 def read_runs():
     return list_runs()
 
@@ -44,7 +44,7 @@ def read_run(run_id: str):
     return run
 
 @app.post("/runs/{run_id}/points", status_code=status.HTTP_201_CREATED)
-def post_run_point(run_id: str, point: RunPointCeate) -> dict:
+def post_run_point(run_id: str, point: RunPointCreate) -> dict:
     run = add_run_point(run_id, point)
     if run is None:
         if get_run(run_id) is  not None:

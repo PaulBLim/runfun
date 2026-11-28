@@ -3,7 +3,7 @@ from typing import Optional
 
 from pymongo import ReturnDocument
 from database import runs
-from models import RunCreate, RunPointCeate
+from models import RunCreate, RunPointCreate
 from bson import ObjectId
 from bson.errors import InvalidId
 
@@ -60,7 +60,7 @@ def get_run(run_id: str) -> dict:
         "points": document["points"],
     }
 
-def add_run_point(run_id: str, point: RunPointCeate) -> bool:
+def add_run_point(run_id: str, point: RunPointCreate) -> bool:
     try:
         mongo_id = ObjectId(run_id)
     except InvalidId:
