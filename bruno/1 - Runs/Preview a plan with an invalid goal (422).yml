@@ -1,0 +1,31 @@
+info:
+  name: Preview a plan with an invalid goal (422)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/pace/plan"
+  body:
+    type: json
+    data: |-
+      {
+        "goal_distance_km": 0,
+        "goal_time_minutes": 30
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Pydantic rejects a goal distance of 0. FastAPI answers `422` and the plan is not calculated."

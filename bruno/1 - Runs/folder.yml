@@ -1,0 +1,13 @@
+info:
+  name: 1 - Runs
+  type: folder
+  seq: 1
+
+request: {}
+
+docs:
+  content: |-
+    One run, from the health check through to delete.
+
+    Run them top to bottom. "Start a run" stores the new id in `{{runId}}`, which the requests after it use. MongoDB must be running before "Start a run". The two preview requests do not touch the database.
+  type: text/markdown

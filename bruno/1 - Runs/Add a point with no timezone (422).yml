@@ -1,0 +1,33 @@
+info:
+  name: Add a point with no timezone (422)
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}/runs/{{runId}}/points"
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": 52.52,
+        "longitude": 13.405,
+        "accuracy_m": 8,
+        "recorded_at": "2026-11-29T18:00:00"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "`recorded_at` has to include a timezone, such as a trailing `Z`. A bare local time is `422`."

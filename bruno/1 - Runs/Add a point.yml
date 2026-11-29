@@ -1,0 +1,41 @@
+info:
+  name: Add a point
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/runs/{{runId}}/points"
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": 52.52,
+        "longitude": 13.405,
+        "accuracy_m": 8,
+        "recorded_at": "{{recordedAt}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // A timezone-aware timestamp. Pydantic rejects one without a timezone.
+        bru.setVar("recordedAt", new Date().toISOString());
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  `POST /runs/{id}/points` answers `201 Created`.
+
+  The body is the point you sent, plus `distance_km`, `elapsed_time_minutes`, and `progress`. One point is not enough for a pace, so `current_pace_min_per_km` is null.

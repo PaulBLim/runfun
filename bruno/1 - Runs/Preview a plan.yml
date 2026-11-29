@@ -1,0 +1,31 @@
+info:
+  name: Preview a plan
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/pace/plan"
+  body:
+    type: json
+    data: |-
+      {
+        "goal_distance_km": 5,
+        "goal_time_minutes": 30
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: '`POST /pace/plan` returns the even-pace splits for 5 km in 30 minutes. Nothing is saved.'

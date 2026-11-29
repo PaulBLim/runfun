@@ -1,0 +1,31 @@
+info:
+  name: Start a run with an invalid goal (422)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/runs"
+  body:
+    type: json
+    data: |-
+      {
+        "goal_distance_km": 0,
+        "goal_time_minutes": 30
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Same rule as the plan: a distance of 0 is `422`, and nothing is stored."
