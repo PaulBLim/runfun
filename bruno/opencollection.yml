@@ -1,0 +1,28 @@
+opencollection: 1.0.0
+
+info:
+  name: Runfun
+
+request:
+  variables:
+    - name: baseUrl
+      value: http://127.0.0.1:8000
+
+docs:
+  content: |-
+    # Runfun
+
+    Start MongoDB, then the API: `uv run uvicorn main:app --reload`
+
+    Every request checks its status code (see the **Assert** tab). Open the **Docs** tab of a request to see what it is for.
+
+    The server address is the collection variable `{{baseUrl}}` (Collection settings > Vars).
+
+    Tip: right-click the **Runs** folder > **Run** to send all its requests in order. "Start a run" stores the new id in `{{runId}}`.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

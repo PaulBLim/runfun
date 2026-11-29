@@ -1,0 +1,24 @@
+info:
+  name: Delete a run that is not finished (409)
+  type: http
+  seq: 14
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/runs/{{runId}}"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: 'Delete only removes a finished run. This one is still open, so the answer is `409` with `{"detail": "Run is not finished"}`.'

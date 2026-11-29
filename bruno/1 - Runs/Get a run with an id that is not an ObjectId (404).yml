@@ -1,0 +1,24 @@
+info:
+  name: Get a run with an id that is not an ObjectId (404)
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/runs/not-an-id"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "An id that is not a MongoDB ObjectId is also `404`. The API does not answer `422` for a bad id."

@@ -1,0 +1,39 @@
+info:
+  name: Start a run
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/runs"
+  body:
+    type: json
+    data: |-
+      {
+        "goal_distance_km": 5,
+        "goal_time_minutes": 30
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        // Remember the id the server picked, so later requests can use {{runId}}
+        bru.setVar("runId", res.body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  `POST /runs` answers `201 Created` with the new run and its splits.
+
+  The server picks the id. The post-response script saves it as `{{runId}}`. MongoDB must be running.

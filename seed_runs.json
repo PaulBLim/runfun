@@ -1,0 +1,379 @@
+[
+  {
+    "_id": {
+      "$oid": "6b0c4c6f9e2c4644b00f5ceb"
+    },
+    "goal_distance_km": 0.2,
+    "goal_time_minutes": 1.0,
+    "started_at": {
+      "$date": "2026-11-29T16:01:51.192Z"
+    },
+    "finished_at": {
+      "$date": "2026-11-29T16:02:41.891Z"
+    },
+    "points": [
+      {
+        "latitude": 48.12998924940516,
+        "longitude": 11.621332680061215,
+        "accuracy_m": 35.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:01:51.356Z"
+        }
+      },
+      {
+        "latitude": 48.12977800484895,
+        "longitude": 11.62271367231887,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:01:56.607Z"
+        }
+      },
+      {
+        "latitude": 48.12964872889061,
+        "longitude": 11.623545228791253,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:02:11.031Z"
+        }
+      },
+      {
+        "latitude": 48.12960991069455,
+        "longitude": 11.623906757440333,
+        "accuracy_m": 44.072358221168216,
+        "recorded_at": {
+          "$date": "2026-11-29T16:02:25.477Z"
+        }
+      },
+      {
+        "latitude": 48.129366845319964,
+        "longitude": 11.625719820535847,
+        "accuracy_m": 75.44755965429621,
+        "recorded_at": {
+          "$date": "2026-11-29T16:02:39.339Z"
+        }
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b0c4c409e2c4644b00f5cea"
+    },
+    "goal_distance_km": 0.2,
+    "goal_time_minutes": 1.0,
+    "started_at": {
+      "$date": "2026-11-29T16:01:04.881Z"
+    },
+    "finished_at": {
+      "$date": "2026-11-29T16:01:49.552Z"
+    },
+    "points": [
+      {
+        "latitude": 48.13055564673842,
+        "longitude": 11.618386517520236,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:01:06.839Z"
+        }
+      },
+      {
+        "latitude": 48.13025796152275,
+        "longitude": 11.619953913539629,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:01:14.312Z"
+        }
+      },
+      {
+        "latitude": 48.13006459438381,
+        "longitude": 11.620947546359773,
+        "accuracy_m": 35.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:01:28.639Z"
+        }
+      },
+      {
+        "latitude": 48.12998924940516,
+        "longitude": 11.621332680061215,
+        "accuracy_m": 35.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:01:42.373Z"
+        }
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b0c4b929e2c4644b00f5ce9"
+    },
+    "goal_distance_km": 1.0,
+    "goal_time_minutes": 3.0,
+    "started_at": {
+      "$date": "2026-11-29T15:58:10.631Z"
+    },
+    "finished_at": {
+      "$date": "2026-11-29T16:00:51.940Z"
+    },
+    "points": [
+      {
+        "latitude": 48.1265407265777,
+        "longitude": 11.606297464176132,
+        "accuracy_m": 73.83320577922835,
+        "recorded_at": {
+          "$date": "2026-11-29T15:58:10.795Z"
+        }
+      },
+      {
+        "latitude": 48.126743467125245,
+        "longitude": 11.60665213781633,
+        "accuracy_m": 60.49922900416015,
+        "recorded_at": {
+          "$date": "2026-11-29T15:58:23.131Z"
+        }
+      },
+      {
+        "latitude": 48.12857824902592,
+        "longitude": 11.609223720056432,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T15:58:37.524Z"
+        }
+      },
+      {
+        "latitude": 48.12818698168914,
+        "longitude": 11.608824853253235,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T15:58:52.040Z"
+        }
+      },
+      {
+        "latitude": 48.129333285293974,
+        "longitude": 11.610114523080744,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T15:59:06.185Z"
+        }
+      },
+      {
+        "latitude": 48.129845213722966,
+        "longitude": 11.610643410740764,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T15:59:20.594Z"
+        }
+      },
+      {
+        "latitude": 48.13061512154674,
+        "longitude": 11.611342871782298,
+        "accuracy_m": 48.66456592243853,
+        "recorded_at": {
+          "$date": "2026-11-29T15:59:35.256Z"
+        }
+      },
+      {
+        "latitude": 48.13115898410593,
+        "longitude": 11.612120938548014,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T15:59:49.527Z"
+        }
+      },
+      {
+        "latitude": 48.13129366115322,
+        "longitude": 11.61306587693561,
+        "accuracy_m": 59.8563551869,
+        "recorded_at": {
+          "$date": "2026-11-29T16:00:03.310Z"
+        }
+      },
+      {
+        "latitude": 48.131208254445646,
+        "longitude": 11.613356441627706,
+        "accuracy_m": 59.8563551869,
+        "recorded_at": {
+          "$date": "2026-11-29T16:00:17.604Z"
+        }
+      },
+      {
+        "latitude": 48.13106177611681,
+        "longitude": 11.614878483781954,
+        "accuracy_m": 52.331138610839844,
+        "recorded_at": {
+          "$date": "2026-11-29T16:00:31.770Z"
+        }
+      },
+      {
+        "latitude": 48.13069900875779,
+        "longitude": 11.617530663065136,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T16:00:46.024Z"
+        }
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b0c4b2b9e2c4644b00f5ce8"
+    },
+    "goal_distance_km": 2.0,
+    "goal_time_minutes": 3.0,
+    "started_at": {
+      "$date": "2026-11-29T15:56:27.791Z"
+    },
+    "finished_at": {
+      "$date": "2026-11-29T15:58:04.605Z"
+    },
+    "points": [
+      {
+        "latitude": 48.123719903286236,
+        "longitude": 11.60260121040239,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T15:56:29.301Z"
+        }
+      },
+      {
+        "latitude": 48.12381927006698,
+        "longitude": 11.602497327329184,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "2026-11-29T15:56:43.068Z"
+        }
+      },
+      {
+        "latitude": 48.124455024590446,
+        "longitude": 11.602834695230174,
+        "accuracy_m": 61.58761635806316,
+        "recorded_at": {
+          "$date": "2026-11-29T15:56:57.419Z"
+        }
+      },
+      {
+        "latitude": 48.12459987055433,
+        "longitude": 11.602982803864856,
+        "accuracy_m": 48.093643251844746,
+        "recorded_at": {
+          "$date": "2026-11-29T15:57:11.821Z"
+        }
+      },
+      {
+        "latitude": 48.125131665612074,
+        "longitude": 11.604202459179284,
+        "accuracy_m": 57.206978389020534,
+        "recorded_at": {
+          "$date": "2026-11-29T15:57:25.996Z"
+        }
+      },
+      {
+        "latitude": 48.12541551255214,
+        "longitude": 11.60470339963618,
+        "accuracy_m": 52.3311376,
+        "recorded_at": {
+          "$date": "2026-11-29T15:57:40.279Z"
+        }
+      },
+      {
+        "latitude": 48.12628915258927,
+        "longitude": 11.605953659483239,
+        "accuracy_m": 59.8563551869,
+        "recorded_at": {
+          "$date": "2026-11-29T15:57:54.382Z"
+        }
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b0c24639e2c4644b00f5ce7"
+    },
+    "goal_distance_km": 3.0,
+    "goal_time_minutes": 18.0,
+    "started_at": {
+      "$date": "2026-11-29T13:10:59.732Z"
+    },
+    "finished_at": {
+      "$date": "2026-11-29T13:11:06.165Z"
+    },
+    "points": [
+      {
+        "latitude": 48.12335497024758,
+        "longitude": 11.607824118183439,
+        "accuracy_m": 49.74685548198331,
+        "recorded_at": {
+          "$date": "2026-11-29T13:11:00.901Z"
+        }
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b0c1356d443d00b0028f2ac"
+    },
+    "goal_distance_km": 3.0,
+    "goal_time_minutes": 18.0,
+    "started_at": {
+      "$date": "2026-11-29T11:58:14.594Z"
+    },
+    "finished_at": {
+      "$date": "2026-11-29T11:58:21.078Z"
+    },
+    "points": [
+      {
+        "latitude": 48.133412331376576,
+        "longitude": 11.595083797999637,
+        "accuracy_m": 35.0,
+        "recorded_at": {
+          "$date": "2026-11-29T11:58:18.022Z"
+        }
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b0bdf12dcfd67aaab3204a5"
+    },
+    "goal_distance_km": 0.3,
+    "goal_time_minutes": 2.0,
+    "started_at": {
+      "$date": "2026-11-29T08:15:14.756Z"
+    },
+    "finished_at": {
+      "$date": "2026-11-29T08:17:44.648Z"
+    },
+    "points": [
+      {
+        "latitude": 48.132259500170655,
+        "longitude": 11.597867027109915,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "1995-11-29T08:15:15.033Z"
+        }
+      },
+      {
+        "latitude": 48.132380425890865,
+        "longitude": 11.59767084197729,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "1995-11-29T08:15:34.457Z"
+        }
+      },
+      {
+        "latitude": 48.13237649970082,
+        "longitude": 11.597675895597071,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "1995-11-29T08:16:35.184Z"
+        }
+      },
+      {
+        "latitude": 48.13337224056395,
+        "longitude": 11.597505851521316,
+        "accuracy_m": 40.0,
+        "recorded_at": {
+          "$date": "1995-11-29T08:17:35.956Z"
+        }
+      }
+    ]
+  }
+]

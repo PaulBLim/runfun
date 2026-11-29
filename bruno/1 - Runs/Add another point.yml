@@ -1,0 +1,38 @@
+info:
+  name: Add another point
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/runs/{{runId}}/points"
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": 52.53,
+        "longitude": 13.405,
+        "accuracy_m": 6,
+        "recorded_at": "{{recordedAt}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // One minute after "now", so this point sorts after the previous one.
+        bru.setVar("recordedAt", new Date(Date.now() + 60 * 1000).toISOString());
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "A second fix, about a kilometre north of the first. Distance is now the gap between the two points, and `progress.status` is `ahead`, `behind`, `on_plan`, `goal_reached`, or `goal_missed`."

@@ -1,0 +1,27 @@
+info:
+  name: Finish a run
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{baseUrl}}/runs/{{runId}}/finish"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  `POST /runs/{id}/finish` sets `finished_at` and returns the id, the finish time, the distance, the elapsed minutes, and `average_pace_minutes_per_km`.
+
+  The body is empty. Sending this again for the same id is still `200`.
