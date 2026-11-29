@@ -1,7 +1,10 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
+from distance import total_distance_km
 from models import RunCreate
-from pace import calculate_progress, pace, splits_plan
+from pace import calculate_progress, current_pace, pace, splits_plan
 
 
 class TestPace:
@@ -35,6 +38,36 @@ class TestSplitsPlan:
     def test_distance_under_one_kilometer_is_a_single_split(self):
         splits = splits_plan(RunCreate(goal_distance_km=0.4, goal_time_minutes=8))
         assert splits == [{"distance_km": 0.4, "time_elapsed_minutes": 8}]
+
+
+def _point(minute, latitude):
+    return {
+        "latitude": latitude,
+        "longitude": 0,
+        "recorded_at": datetime(2026, 1, 1, 10, minute, tzinfo=timezone.utc),
+    }
+
+
+class TestCurrentPace:
+    def test_one_point_has_no_current_pace(self):
+        assert current_pace([_point(0, 0)]) is None
+
+    def test_uses_only_the_latest_movement(self):
+        points = [_point(0, 0), _point(1, 0.001)]
+        points.append({
+            "latitude": 0.003,
+            "longitude": 0,
+            "recorded_at": points[1]["recorded_at"] + timedelta(seconds=20),
+        })
+        recent = current_pace(points)
+        latest_segment = pace(total_distance_km(points[1:]), 20 / 60)
+        whole_run = pace(total_distance_km(points), 80 / 60)
+
+        assert recent == pytest.approx(latest_segment)
+        assert recent < whole_run
+
+    def test_no_current_pace_for_no_movement(self):
+        assert current_pace([_point(0, 0), _point(1, 0)]) is None
 
 
 class TestCalculateProgress:
