@@ -83,6 +83,21 @@ def add_run_point(run_id: str, point: RunPointCreate) -> bool:
     return_document=ReturnDocument.AFTER )
     return result
 
+def delete_finished_run(run_id: str) -> Optional[bool]:
+    try:
+        mongo_id = ObjectId(run_id)
+    except InvalidId:
+        return None
+
+    result = runs.delete_one({"_id": mongo_id, "finished_at": {"$ne": None}})
+    if result.deleted_count == 1:
+        return True
+
+    if runs.find_one({"_id": mongo_id}, {"_id": 1}) is None:
+        return None
+    return False
+
+
 def finish_run(run_id: str) -> Optional[dict]:
     try:
         mongo_id = ObjectId(run_id)

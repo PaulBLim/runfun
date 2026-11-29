@@ -1,12 +1,20 @@
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Response, status
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
 from distance import total_distance_km
 from models import RunCreate, RunPointCreate
-from repository import add_run_point, create_run, finish_run, get_run, list_finished_runs, list_runs
+from repository import (
+    add_run_point,
+    create_run,
+    delete_finished_run,
+    finish_run,
+    get_run,
+    list_finished_runs,
+    list_runs,
+)
 from pace import pace, splits_plan, calculate_progress
 
 app = FastAPI()
@@ -71,6 +79,16 @@ def post_run_point(run_id: str, point: RunPointCreate) -> dict:
         "elapsed_time_minutes": elapsed_time_minutes,
         "progress": progress,
     }
+
+@app.delete("/runs/{run_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_run(run_id: str):
+    deleted = delete_finished_run(run_id)
+    if deleted is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
+    if not deleted:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Run is not finished")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
 
 @app.post("/runs/{run_id}/finish", status_code=status.HTTP_200_OK)
 def post_finish_run(run_id: str):
