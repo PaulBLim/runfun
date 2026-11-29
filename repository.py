@@ -73,7 +73,7 @@ def get_run(run_id: str) -> Optional[dict]:
         "points": document["points"],
     }
 
-def add_run_point(run_id: str, point: RunPointCreate) -> bool:
+def add_run_point(run_id: str, point: RunPointCreate) -> Optional[dict]:
     try:
         mongo_id = ObjectId(run_id)
     except InvalidId:
