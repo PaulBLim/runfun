@@ -74,6 +74,7 @@ class TestRunPointCreate:
         assert south.latitude == -90
         assert south.longitude == -180
 
+    @pytest.mark.parametrize("latitude, longitude", [(-91, 0), (91, 0), (0, -181), (0, 181)])
     def test_coordinates_outside_the_globe_are_rejected(self, latitude, longitude):
         with pytest.raises(ValidationError):
             RunPointCreate(
