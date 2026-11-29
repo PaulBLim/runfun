@@ -61,11 +61,13 @@ def get_run(run_id: str) -> Optional[dict]:
     document = runs.find_one({"_id": mongo_id})
     if document is None:
         return None
+    goal_distance_km = document.get("goal_distance_km")
+    goal_time_minutes = document.get("goal_time_minutes")
 
     return {
         "id": str(document["_id"]),
-        "goal_distance_km": document["goal_distance_km"],
-        "goal_time_minutes": document["goal_time_minutes"],
+        "goal_distance_km": goal_distance_km,
+        "goal_time_minutes": goal_time_minutes,
         "started_at": document["started_at"],
         "finished_at": document["finished_at"],
         "points": document["points"],

@@ -1,3 +1,5 @@
+import { createRouteMap, formatMinutes, formatPace } from "./run-ui.js";
+
 const form = document.querySelector("#goal-form");
 const startButton = document.querySelector("#start");
 const stopButton = document.querySelector("#stop");
@@ -8,9 +10,8 @@ const requiredPace = document.querySelector("#required-pace");
 const elapsedTime = document.querySelector("#elapsed-time");
 const targetTimePassed = document.querySelector("#target-time-passed");
 
-const previewButton = document.querySelector("#preview-plan");
+const planDisclosure = document.querySelector("#preview-plan");
 const planMessage = document.querySelector("#plan-message");
-const splitPlan = document.querySelector("#split-plan");
 const splitList = document.querySelector("#split-list");
 
 const paceStatus = document.querySelector("#pace-status");
@@ -44,29 +45,22 @@ function readGoal() {
   };
 }
 
-function formatSplitTime(decimalMinutes) {
-  const totalSeconds = Math.round(decimalMinutes * 60);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = String(totalSeconds % 60).padStart(2, "0");
+let runMap;
+let routeLine;
 
-  return `${minutes}:${seconds}`;
+try {
+  runMap = createRouteMap("run-map", [0, 0], 2);
+  routeLine = L.polyline([], { color: "#2563eb", weight: 4 }).addTo(runMap);
+} catch (error) {
+  document.querySelector("#run-map").textContent = "Map unavailable.";
+  console.warn("Could not load the route map:", error);
 }
-
-const runMap = L.map("run-map").setView([0, 0], 2);
-
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(runMap);
-
-const routeLine = L.polyline([], {
-  color: "#2563eb",
-  weight: 4
-}).addTo(runMap);
 
 let runnerMarker = null;
 
 function drawRoutePoint(latitude, longitude) {
+    if (!routeLine) return;
+
     const position = [latitude, longitude];
   
     routeLine.addLatLng(position);
@@ -92,7 +86,7 @@ function drawRoutePoint(latitude, longitude) {
   }
   
   function resetRoute() {
-    routeLine.setLatLngs([]);
+    routeLine?.setLatLngs([]);
   
     if (runnerMarker !== null) {
       runnerMarker.remove();
@@ -142,15 +136,6 @@ async function postJson(url, body) {
   }
 
   return response.json();
-}
-
-function formatPace(minutesPerKm) {
-  if (!Number.isFinite(minutesPerKm)) return "—";
-
-  const totalSeconds = Math.round(minutesPerKm * 60);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = String(totalSeconds % 60).padStart(2, "0");
-  return `${minutes}:${seconds}/km`;
 }
 
 async function sendPoint(run, { coords, timestamp }) {
@@ -203,12 +188,9 @@ form.addEventListener("submit", async event => {
       throw new Error("Location is unavailable on this page.");
     }
 
-    const goal = new FormData(form);
-    const goalMinutes = Number(goal.get("minutes"));
-    const { id, started_at: startedAt } = await postJson("/runs", {
-      goal_distance_km: Number(goal.get("distance")),
-      goal_time_minutes: goalMinutes
-    });
+    const goal = readGoal();
+    const goalMinutes = goal.goal_time_minutes;
+    const { id, started_at: startedAt } = await postJson("/runs", goal);
 
     const run = { id, goalMinutes, lastSentAt: -Infinity, sending: false };
 
@@ -272,48 +254,57 @@ stopButton.addEventListener("click", async () => {
       message.textContent = summary.distance_km === 0
         ? "Run saved. No distance was recorded."
         : "Run finished.";
+      document.dispatchEvent(new Event("runfinished"));
     } catch (error) {
       stopButton.disabled = false;
       message.textContent = `Could not save the finish. Tap Stop to retry. ${error.message}`;
     }
   });
 
-  let goalVersion = 0;
+let previewVersion = 0;
+let previewTimer;
 
-form.addEventListener("input", () => {
-  goalVersion += 1;
-  splitPlan.hidden = true;
-  planMessage.textContent = "";
-});
+async function previewPlan() {
+  const version = ++previewVersion;
+  const goal = readGoal();
+  if (!form.checkValidity()) {
+    planMessage.textContent = "Enter a valid distance and time to preview your plan.";
+    return;
+  }
 
-previewButton.addEventListener("click", async () => {
-  if (!form.reportValidity()) return;
-
-  const version = goalVersion;
-  previewButton.disabled = true;
-  splitPlan.hidden = true;
   planMessage.textContent = "Calculating splits…";
-
   try {
-    const { splits } = await postJson("/pace/plan", readGoal());
-
-    if (version !== goalVersion) return;
+    const { splits } = await postJson("/pace/plan", goal);
+    if (version !== previewVersion || !planDisclosure.open) return;
 
     const items = splits.map(split => {
       const item = document.createElement("li");
-      const time = formatSplitTime(split.time_elapsed_minutes);
-      item.textContent = `${split.distance_km} km · ${time}`;
+      item.textContent = `${split.distance_km} km · ${formatMinutes(split.time_elapsed_minutes)}`;
       return item;
     });
 
     splitList.replaceChildren(...items);
-    splitPlan.hidden = false;
-    planMessage.textContent = "";
+    planMessage.textContent = items.length ? "" : "No target splits are available.";
   } catch (error) {
-    if (version === goalVersion) {
+    if (version === previewVersion && planDisclosure.open) {
       planMessage.textContent = `Could not load the plan. ${error.message}`;
     }
-  } finally {
-    previewButton.disabled = false;
   }
+}
+
+function clearPreview() {
+  previewVersion += 1;
+  clearTimeout(previewTimer);
+  splitList.replaceChildren();
+  planMessage.textContent = "";
+}
+
+form.addEventListener("input", () => {
+  clearPreview();
+  if (planDisclosure.open) previewTimer = setTimeout(previewPlan, 250);
+});
+
+planDisclosure.addEventListener("toggle", () => {
+  clearPreview();
+  if (planDisclosure.open) previewPlan();
 });
