@@ -80,6 +80,7 @@ function createDeleteButton(savedRun, entry, route) {
 
   button.addEventListener("click", async () => {
     if (button.disabled) return;
+    if (!window.confirm("Are you sure you want to delete this run?")) return;
 
     button.disabled = true;
     try {
