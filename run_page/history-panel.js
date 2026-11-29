@@ -1,3 +1,4 @@
+import { createRunAnalysis } from "./history-analysis.js";
 import { createRouteMap, formatMinutes, formatPace } from "./run-ui.js";
 
 const historyPanel = document.querySelector("#run-history");
@@ -156,6 +157,7 @@ function createHistoryEntry(savedRun) {
       pace.textContent = historyPace(run);
       detail.replaceChildren(stats);
       route.map = showSavedRoute(detail, run.points);
+      detail.append(createRunAnalysis(run));
       rendered = true;
     } catch (error) {
       detail.textContent = `Could not load this run. ${error.message}`;
