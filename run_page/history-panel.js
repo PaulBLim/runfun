@@ -67,15 +67,59 @@ function showSavedRoute(container, points) {
   return map;
 }
 
+function createDeleteButton(savedRun, entry, route) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "history-delete";
+  button.setAttribute("aria-label", "Delete run");
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+      d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v6M14 11v6"/>
+  </svg>`;
+
+  button.addEventListener("click", async () => {
+    if (button.disabled) return;
+
+    button.disabled = true;
+    try {
+      const response = await fetch(`/runs/${encodeURIComponent(savedRun.id)}`, { method: "DELETE" });
+      if (response.status === 409) throw new Error("This run is not finished.");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      if (route.map) {
+        route.map.remove();
+        historyMaps.delete(route.map);
+        route.map = null;
+      }
+      savedRunRequests.delete(savedRun.id);
+      if (!entry.isConnected) return;
+
+      entry.remove();
+      historyMessage.textContent = historyEntries.childElementCount
+        ? ""
+        : "No finished runs yet.";
+    } catch (error) {
+      button.disabled = false;
+      if (entry.isConnected) {
+        historyMessage.textContent = `Could not delete this run. ${error.message}`;
+      }
+    }
+  });
+
+  return button;
+}
+
 function createHistoryEntry(savedRun) {
-  const entry = document.createElement("details");
+  const entry = document.createElement("div");
+  const details = document.createElement("details");
   const header = document.createElement("summary");
   const date = document.createElement("time");
   const pace = document.createElement("span");
   const detail = document.createElement("div");
+  const route = { map: null };
 
   entry.className = "history-entry";
-  entry.setAttribute("name", "saved-run");
+  details.setAttribute("name", "saved-run");
   date.className = "history-date";
   date.dateTime = savedRun.finished_at;
   date.textContent = new Date(savedRun.finished_at).toLocaleString(undefined, {
@@ -87,22 +131,22 @@ function createHistoryEntry(savedRun) {
   detail.className = "history-detail";
 
   header.append(date, pace);
-  entry.append(header, detail);
+  details.append(header, detail);
+  entry.append(details, createDeleteButton(savedRun, entry, route));
 
   let rendered = false;
-  let map = null;
-  entry.addEventListener("toggle", async () => {
-    if (!entry.open) return;
+  details.addEventListener("toggle", async () => {
+    if (!details.open) return;
 
     if (rendered) {
-      if (map) map.invalidateSize({ pan: false });
+      if (route.map) route.map.invalidateSize({ pan: false });
       return;
     }
 
     detail.textContent = "Loading run…";
     try {
       const run = await getSavedRun(savedRun.id);
-      if (!historyPanel.open || !entry.open || !entry.isConnected) return;
+      if (!historyPanel.open || !details.open || !details.isConnected) return;
 
       const stats = document.createElement("dl");
       stats.className = "history-stats";
@@ -111,7 +155,7 @@ function createHistoryEntry(savedRun) {
       addHistoryStat(stats, "Average pace", historyPace(run));
       pace.textContent = historyPace(run);
       detail.replaceChildren(stats);
-      map = showSavedRoute(detail, run.points);
+      route.map = showSavedRoute(detail, run.points);
       rendered = true;
     } catch (error) {
       detail.textContent = `Could not load this run. ${error.message}`;
