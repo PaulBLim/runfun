@@ -6,7 +6,7 @@ from pathlib import Path
 
 from distance import total_distance_km
 from models import RunCreate, RunPointCreate
-from repository import add_run_point, create_run, finish_run, get_run, list_runs
+from repository import add_run_point, create_run, finish_run, get_run, list_finished_runs, list_runs
 from pace import pace, splits_plan, calculate_progress
 
 app = FastAPI()
@@ -33,7 +33,12 @@ def post_run(run: RunCreate):
     return {**run, "splits": splits}
 
 @app.get("/runs", status_code=status.HTTP_200_OK)
-def read_runs():
+def read_runs(finished_only: bool = False):
+    if finished_only:
+        return [
+            {**run, "finished_at": _as_utc(run["finished_at"])}
+            for run in list_finished_runs()
+        ]
     return list_runs()
 
 @app.get("/runs/{run_id}")
@@ -41,6 +46,9 @@ def read_run(run_id: str):
     run = get_run(run_id)
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
+    if run.get("finished_at") is not None:
+        points = sorted(run["points"], key=lambda point: _as_utc(point["recorded_at"]))
+        run = {**run, "points": points, "summary": _summarize_run(run, points)}
     return run
 
 @app.post("/runs/{run_id}/points", status_code=status.HTTP_201_CREATED)
@@ -69,21 +77,23 @@ def post_finish_run(run_id: str):
     run = finish_run(run_id)
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
-    points = sorted(run["points"], key=lambda x: x["recorded_at"])
-    distance_km = total_distance_km(points)
+    points = sorted(run["points"], key=lambda point: _as_utc(point["recorded_at"]))
+    return {"id": run_id, **_summarize_run(run, points)}
 
-    elapsed_time = run["finished_at"] - run["started_at"]
+
+def _summarize_run(run: dict, points: list[dict]) -> dict:
+    distance_km = total_distance_km(points)
+    finished_at = _as_utc(run["finished_at"])
+    elapsed_time = finished_at - _as_utc(run["started_at"])
     elapsed_time_minutes = max(0.0, elapsed_time.total_seconds() / 60)
-   
+
     return {
-        "id": run_id,
-        "finished_at": run["finished_at"],
+        "finished_at": finished_at,
         "distance_km": distance_km,
         "elapsed_time_minutes": elapsed_time_minutes,
-        "average_pace_minutes_per_km": pace(distance_km, elapsed_time_minutes)
-        #add details that does an analysis of the expected run and the actual run
-
+        "average_pace_minutes_per_km": pace(distance_km, elapsed_time_minutes),
     }
+
 
 @app.post("/pace/plan")
 def preview_plan(goal: RunCreate) -> dict:
