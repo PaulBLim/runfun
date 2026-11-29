@@ -254,7 +254,7 @@ stopButton.addEventListener("click", async () => {
       const summary = await postJson(`/runs/${run.id}/finish`, {});
   
       distance.textContent = `${summary.distance_km.toFixed(3)} km`;
-      averagePace.textContent = formatPace(summary.average_pace_min_per_km);
+      averagePace.textContent = formatPace(summary.average_pace_minutes_per_km);
       requiredPace.textContent = "—";
   
       const totalSeconds = Math.floor(summary.elapsed_time_minutes * 60);
