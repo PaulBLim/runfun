@@ -1,9 +1,13 @@
 from datetime import datetime, timezone
 from unittest.mock import Mock
 
+import pytest
+from bson import ObjectId
+
 from fastapi import status
 
 import main
+import repository
 from models import RunPointCreate
 
 POINT = {
@@ -185,6 +189,50 @@ class TestPostRunPoint:
         assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
         add_run_point.assert_not_called()
 
+
+class TestDeleteFinishedRun:
+    def test_deletes_a_finished_run(self, client, monkeypatch):
+        run_id = ObjectId()
+        collection = Mock()
+        collection.delete_one.return_value = Mock(deleted_count=1)
+        monkeypatch.setattr(repository, "runs", collection)
+
+        response = client.delete(f"/runs/{run_id}")
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+
+    def test_unfinished_run_returns_409(self, client, monkeypatch):
+        run_id = ObjectId()
+        collection = Mock()
+        collection.delete_one.return_value = Mock(deleted_count=0)
+        collection.find_one.return_value = {"_id": run_id}
+        monkeypatch.setattr(repository, "runs", collection)
+
+        response = client.delete(f"/runs/{run_id}")
+
+        assert response.status_code == status.HTTP_409_CONFLICT
+        assert response.json()["detail"] == "Run is not finished"
+
+    def test_unknown_run_returns_404(self, client, monkeypatch):
+        run_id = ObjectId()
+        collection = Mock()
+        collection.delete_one.return_value = Mock(deleted_count=0)
+        collection.find_one.return_value = None
+        monkeypatch.setattr(repository, "runs", collection)
+
+        response = client.delete(f"/runs/{run_id}")
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json()["detail"] == "Run not found"
+
+    def test_invalid_id_returns_404_without_deleting(self, client, monkeypatch):
+        collection = Mock()
+        monkeypatch.setattr(repository, "runs", collection)
+
+        response = client.delete("/runs/not-an-id")
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json()["detail"] == "Run not found"
 
 class TestFinishRun:
     def test_finish_returns_the_summary(self, client, monkeypatch):
