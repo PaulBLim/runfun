@@ -1,22 +1,22 @@
 from typing import Optional
 
+from models import RunCreate
+
 def pace(distance_km: float, time_minutes: float) -> Optional[float]:
     """Minutes required to cover 1 kilometer."""
     if distance_km <= 0 or time_minutes <= 0:
         return None
     return time_minutes / distance_km
 
-def splits_plan(goal_distance_km: float, goal_time_minutes: float) -> Optional[list[dict]]:
+def splits_plan(run: RunCreate) -> list[dict]:
     """Splits plan is a list of distances to cover in each split."""
-    if goal_distance_km <= 0 or goal_time_minutes <= 0:
-        return None
-    distance_splits = list(range(1, int(goal_distance_km) + 1))
-    if not distance_splits or distance_splits[-1] != goal_distance_km:
-        distance_splits.append(goal_distance_km)
+    distance_splits = list(range(1, int(run.goal_distance_km) + 1))
+    if not distance_splits or distance_splits[-1] != run.goal_distance_km:
+        distance_splits.append(run.goal_distance_km)
     return [
         {
         "distance_km": distance_km,
-        "time_elapsed_minutes": goal_time_minutes * distance_km / goal_distance_km,
+        "time_elapsed_minutes": run.goal_time_minutes * distance_km / run.goal_distance_km,
         } for distance_km in distance_splits
     ]
 

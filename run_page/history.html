@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run history · Runfun</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="anonymous">
+  <script defer
+          src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin="anonymous"></script>
+  <script src="./history.js" defer></script>
+  <style>
+    body { font: 1rem system-ui; max-width: 30rem; margin: 2rem auto; padding: 0 1rem; }
+    li { margin-bottom: 0.5rem; }
+    dd { margin: 0 0 1rem; font-size: 1.5rem; }
+    #history-map { height: 320px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="./">Back to run</a>
+    <h1>Run history</h1>
+    <p id="history-message" role="status">Loading runs…</p>
+    <ul id="history-list"></ul>
+
+    <section id="run-details" aria-labelledby="detail-heading" hidden>
+      <h2 id="detail-heading">Run details</h2>
+      <dl>
+        <dt>Distance</dt>
+        <dd id="final-distance"></dd>
+        <dt>Elapsed time</dt>
+        <dd id="final-time"></dd>
+        <dt>Average pace</dt>
+        <dd id="final-pace"></dd>
+      </dl>
+      <p id="no-route" hidden>No GPS points were saved for this run.</p>
+      <div id="history-map" role="region" aria-label="Saved run route" hidden></div>
+    </section>
+  </main>
+</body>
+</html>
