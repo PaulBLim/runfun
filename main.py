@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-
 from fastapi import FastAPI, HTTPException, Response, status
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
@@ -15,7 +14,7 @@ from repository import (
     list_finished_runs,
     list_runs,
 )
-from pace import pace, splits_plan, calculate_progress
+from pace import current_pace, pace, splits_plan, calculate_progress
 
 app = FastAPI()
 
@@ -72,6 +71,8 @@ def post_run_point(run_id: str, point: RunPointCreate) -> dict:
     elapsed_time_minutes = max(0.0, elapsed_time.total_seconds() / 60)
 
     progress = calculate_progress(run["goal_distance_km"], run["goal_time_minutes"], distance_km, elapsed_time_minutes)
+    if progress is not None:
+        progress = {**progress, "current_pace_min_per_km": current_pace(points)}
 
     return {
         **point.model_dump(),

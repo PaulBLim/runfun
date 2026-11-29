@@ -1,5 +1,7 @@
+from datetime import timedelta
 from typing import Optional
 
+from distance import total_distance_km
 from models import RunCreate
 
 def pace(distance_km: float, time_minutes: float) -> Optional[float]:
@@ -19,6 +21,22 @@ def splits_plan(run: RunCreate) -> list[dict]:
         "time_elapsed_minutes": run.goal_time_minutes * distance_km / run.goal_distance_km,
         } for distance_km in distance_splits
     ]
+
+def current_pace(points: list[dict], window: timedelta = timedelta(seconds=30)) -> Optional[float]:
+    if len(points) < 2:
+        return None
+
+    end = points[-1]["recorded_at"]
+    start_index = len(points) - 2
+    for index in range(len(points) - 2, -1, -1):
+        if end - points[index]["recorded_at"] > window:
+            break
+        start_index = index
+
+    segment = points[start_index:]
+    minutes = (end - segment[0]["recorded_at"]).total_seconds() / 60
+    return pace(total_distance_km(segment), minutes)
+
 
 def calculate_progress(goal_distance_km: float, goal_time_minutes: float, distance_km: float, time_elapsed_minutes: float) -> Optional[dict]:
     """Compare the distance covered so far with the goal pace.

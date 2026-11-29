@@ -5,7 +5,8 @@ const startButton = document.querySelector("#start");
 const stopButton = document.querySelector("#stop");
 const message = document.querySelector("#message");
 const distance = document.querySelector("#distance");
-const averagePace = document.querySelector("#average-pace");
+const paceLabel = document.querySelector("#pace-label");
+const paceValue = document.querySelector("#pace-value");
 const requiredPace = document.querySelector("#required-pace");
 const elapsedTime = document.querySelector("#elapsed-time");
 const targetTimePassed = document.querySelector("#target-time-passed");
@@ -34,6 +35,16 @@ function setPaceStatus(status) {
   }
 
   paceStatus.dataset.tone = tone;
+}
+
+function showCurrentPace(minutesPerKm) {
+  paceLabel.textContent = "Current pace";
+  paceValue.textContent = formatPace(minutesPerKm);
+}
+
+function showAveragePace(minutesPerKm) {
+  paceLabel.textContent = "Average pace";
+  paceValue.textContent = formatPace(minutesPerKm);
 }
 
 function readGoal() {
@@ -138,43 +149,54 @@ async function postJson(url, body) {
   return response.json();
 }
 
-async function sendPoint(run, { coords, timestamp }) {
-  if (activeRun !== run || run.sending || timestamp - run.lastSentAt < 3000) {
-    return;
-  }
+const cocoaEpochOffsetMs = 978307200000;
+
+function positionTime(timestamp) {
+  const now = Date.now();
+  if (!Number.isFinite(timestamp)) return now;
+  const corrected = timestamp + cocoaEpochOffsetMs;
+  return Math.abs(now - corrected) < Math.abs(now - timestamp) ? corrected : timestamp;
+}
+
+async function sendPoint(run) {
+  if (activeRun !== run || run.sending || !run.latestPoint || run.latestPoint === run.sentPoint) return;
+
+  const point = run.latestPoint;
+  const timestamp = positionTime(point.timestamp);
+  if (!run.stopping && timestamp - run.lastSentAt < 3000) return;
 
   run.sending = true;
+  run.sentPoint = point;
   run.lastSentAt = timestamp;
 
   try {
     const update = await postJson(`/runs/${run.id}/points`, {
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-      accuracy_m: coords.accuracy,
+      latitude: point.coords.latitude,
+      longitude: point.coords.longitude,
+      accuracy_m: point.coords.accuracy,
       recorded_at: new Date(timestamp).toISOString()
     });
 
     if (activeRun !== run) return;
 
-    drawRoutePoint(coords.latitude, coords.longitude);
-
-    if (run.stopping) return;
-
+    drawRoutePoint(point.coords.latitude, point.coords.longitude);
     distance.textContent = `${update.distance_km.toFixed(3)} km`;
-    averagePace.textContent = formatPace(update.progress.average_pace_min_per_km);
+    showCurrentPace(update.progress.current_pace_min_per_km);
     requiredPace.textContent = formatPace(update.progress.required_pace_min_per_km);
     message.textContent = "Tracking your run.";
     const status = update.progress.status;
-
-    if (update.distance_km === 0 && status !== "goal_missed") {
-    setPaceStatus("waiting");
-    } else {
-    setPaceStatus(status);
-    }
+    setPaceStatus(update.distance_km === 0 && status !== "goal_missed" ? "waiting" : status);
   } catch (error) {
+    if (run.sentPoint === point) run.sentPoint = null;
     if (activeRun === run) message.textContent = error.message;
   } finally {
     run.sending = false;
+    if (activeRun === run && !run.stopping && run.latestPoint !== point) {
+      const wait = Math.max(0, 3000 - (Date.now() - run.lastSentAt));
+      run.pendingPoint = wait === 0
+        ? sendPoint(run)
+        : new Promise(resolve => setTimeout(() => resolve(sendPoint(run)), wait));
+    }
   }
 }
 
@@ -192,12 +214,13 @@ form.addEventListener("submit", async event => {
     const goalMinutes = goal.goal_time_minutes;
     const { id, started_at: startedAt } = await postJson("/runs", goal);
 
-    const run = { id, goalMinutes, lastSentAt: -Infinity, sending: false };
+    const run = { id, goalMinutes, lastSentAt: -Infinity, sending: false, latestPoint: null, sentPoint: null };
 
     run.watchId = navigator.geolocation.watchPosition(
       point => {
-            if (run.stopping || run.sending) return;
-            run.pendingPoint = sendPoint(run, point);
+            if (run.stopping) return;
+            run.latestPoint = point;
+            if (!run.sending) run.pendingPoint = sendPoint(run);
           },
       error => {
         if (activeRun === run) message.textContent = `Location: ${error.message}`;
@@ -209,7 +232,7 @@ form.addEventListener("submit", async event => {
     resetRoute();
     startTimer(startedAt, goalMinutes);
     distance.textContent = "0.000 km";
-    averagePace.textContent = "—";
+    showCurrentPace(null);
     requiredPace.textContent = "—";
     setPaceStatus("waiting");
     message.textContent = "Waiting for your first location…";
@@ -232,11 +255,12 @@ stopButton.addEventListener("click", async () => {
   
     try {
       await run.pendingPoint;
-  
+      await sendPoint(run);
+
       const summary = await postJson(`/runs/${run.id}/finish`, {});
   
       distance.textContent = `${summary.distance_km.toFixed(3)} km`;
-      averagePace.textContent = formatPace(summary.average_pace_minutes_per_km);
+      showAveragePace(summary.average_pace_minutes_per_km);
       requiredPace.textContent = "—";
   
       const totalSeconds = Math.floor(summary.elapsed_time_minutes * 60);
