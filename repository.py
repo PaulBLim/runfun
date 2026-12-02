@@ -77,7 +77,7 @@ def add_run_point(run_id: str, point: RunPointCreate) -> Optional[dict]:
     try:
         mongo_id = ObjectId(run_id)
     except InvalidId:
-        return False
+        return None
 
     result = runs.find_one_and_update({"_id": mongo_id, "finished_at": None}, {"$push": {"points": point.model_dump()}},
     return_document=ReturnDocument.AFTER )
